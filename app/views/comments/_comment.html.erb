@@ -1,0 +1,15 @@
+<div class="comment">
+  <div class="comment-header">
+    <strong><%= comment.commenter %></strong>
+    <span class="comment-date"><%= time_ago_in_words(comment.created_at) %> ago</span>
+  </div>
+  <div class="comment-body">
+    <%= simple_format(comment.body) %>
+  </div>
+  <div class="comment-actions">
+    <%= link_to 'Delete', [comment.article, comment],
+                method: :delete,
+                data: { confirm: 'Are you sure?' },
+                class: 'btn btn-sm btn-danger' %>
+  </div>
+</div>

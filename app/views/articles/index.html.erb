@@ -1,0 +1,29 @@
+<div class="articles-header">
+  <h1>Blog Posts</h1>
+  <%= link_to 'New Article', new_article_path, class: 'btn btn-primary' %>
+</div>
+
+<div class="articles-list">
+  <% if @articles.empty? %>
+    <p class="no-articles">No articles yet. <%= link_to 'Create your first article!', new_article_path %></p>
+  <% else %>
+    <% @articles.each do |article| %>
+      <article class="article-preview">
+        <h2><%= link_to article.title, article_path(article) %></h2>
+        <div class="article-meta">
+          <span class="date"><%= article.created_at.strftime("%B %d, %Y") %></span>
+          <span class="comments-count"><%= pluralize(article.comments.count, 'comment') %></span>
+        </div>
+        <div class="article-body">
+          <%= truncate(article.body, length: 200) %>
+        </div>
+        <div class="article-actions">
+          <%= link_to 'Read More', article_path(article), class: 'btn btn-link' %>
+          <%= link_to 'Edit', edit_article_path(article), class: 'btn btn-secondary' %>
+          <%= link_to 'Delete', article_path(article), method: :delete,
+                      data: { confirm: 'Are you sure?' }, class: 'btn btn-danger' %>
+        </div>
+      </article>
+    <% end %>
+  <% end %>
+</div>
