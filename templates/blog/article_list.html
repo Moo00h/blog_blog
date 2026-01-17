@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog Posts - My Awesome Blog{% endblock %}
+
+{% block content %}
+<div class="articles-header">
+    <h1>Blog Posts</h1>
+    <a href="{% url 'article_create' %}" class="btn btn-primary">New Article</a>
+</div>
+
+<div class="articles-list">
+    {% if articles %}
+        {% for article in articles %}
+            <article class="article-preview">
+                <h2><a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a></h2>
+                <div class="article-meta">
+                    <span class="date">{{ article.created_at|date:"F d, Y" }}</span>
+                    <span class="comments-count">{{ article.comments.count }} comment{{ article.comments.count|pluralize }}</span>
+                </div>
+                <div class="article-body">
+                    {{ article.body|truncatewords:40 }}
+                </div>
+                <div class="article-actions">
+                    <a href="{% url 'article_detail' article.pk %}" class="btn btn-link">Read More</a>
+                    <a href="{% url 'article_update' article.pk %}" class="btn btn-secondary">Edit</a>
+                    <a href="{% url 'article_delete' article.pk %}" class="btn btn-danger">Delete</a>
+                </div>
+            </article>
+        {% endfor %}
+    {% else %}
+        <p class="no-articles">No articles yet. <a href="{% url 'article_create' %}">Create your first article!</a></p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,6 +1,6 @@
 # Blog Web Application - Setup Guide
 
-A modern, full-featured blog application built with Ruby on Rails following best practices.
+A modern, full-featured blog application built with Django (Python) following best practices.
 
 ## Features
 
@@ -14,41 +14,55 @@ A modern, full-featured blog application built with Ruby on Rails following best
 
 ## Prerequisites
 
-- Ruby (1.9.3 or higher recommended: 2.x or 3.x)
-- Bundler gem
-- SQLite3
+- Python 3.8 or higher
+- pip (Python package installer)
+- Virtual environment (recommended)
 
 ## Installation
 
-1. Install dependencies:
+1. Create and activate a virtual environment:
 ```bash
-bundle install
+# On macOS/Linux
+python3 -m venv venv
+source venv/bin/activate
+
+# On Windows
+python -m venv venv
+venv\Scripts\activate
 ```
 
-2. Create and setup the database:
+2. Install dependencies:
 ```bash
-rake db:create
-rake db:migrate
+pip install -r requirements.txt
 ```
 
-3. (Optional) Seed the database with sample data:
+3. Run database migrations:
 ```bash
-rake db:seed
+python manage.py migrate
+```
+
+4. (Optional) Create a superuser for admin access:
+```bash
+python manage.py createsuperuser
+```
+
+5. (Optional) Seed the database with sample data:
+```bash
+python manage.py seed_data
 ```
 
 ## Running the Application
 
-Start the Rails server:
+Start the Django development server:
 ```bash
-rails server
+python manage.py runserver
 ```
 
-Or using the bin script:
-```bash
-bin/rails server
-```
+Visit `http://localhost:8000` in your web browser.
 
-Visit `http://localhost:3000` in your web browser.
+### Admin Panel
+
+Access the admin interface at `http://localhost:8000/admin` using your superuser credentials.
 
 ## Application Structure
 
@@ -63,36 +77,45 @@ Visit `http://localhost:3000` in your web browser.
   - Validates presence of body (minimum 5 characters)
   - Belongs to article
 
-### Controllers
-- **ArticlesController**: Full CRUD operations for blog posts
-- **CommentsController**: Create and delete comments (nested under articles)
-
 ### Views
-- Articles: index, show, new, edit with shared form partial
-- Comments: form partial and comment display partial
+- **Class-Based Views**: ArticleListView, ArticleDetailView, ArticleCreateView, ArticleUpdateView, ArticleDeleteView
+- **Function-Based Views**: add_comment, delete_comment
+- Uses Django's generic views for clean, reusable code
+
+### Templates
+- Base template with container and message display
+- Articles: list, detail, form, confirm delete templates
+- Uses Django template inheritance for DRY code
 - Clean, modern UI with professional styling
 
-### Routes
-```ruby
-root 'articles#index'
+### Forms
+- **ArticleForm**: ModelForm for creating/editing articles with custom widgets
+- **CommentForm**: ModelForm for adding comments with validation
 
-resources :articles do
-  resources :comments, only: [:create, :destroy]
-end
+### URL Patterns
+```python
+# Main URLs
+path('', ArticleListView)                    # List all articles
+path('article/<int:pk>/', ArticleDetailView) # Article detail
+path('article/new/', ArticleCreateView)      # Create article
+path('article/<int:pk>/edit/', ArticleUpdateView)    # Edit article
+path('article/<int:pk>/delete/', ArticleDeleteView)  # Delete article
+path('article/<int:pk>/comment/', add_comment)       # Add comment
+path('article/<int:article_pk>/comment/<int:comment_pk>/delete/', delete_comment)  # Delete comment
 ```
 
 ## Best Practices Implemented
 
-1. **MVC Architecture**: Clear separation of concerns
+1. **MVT Architecture**: Clear separation of Models, Views, and Templates
 2. **RESTful Design**: Standard CRUD operations with proper HTTP verbs
-3. **Validations**: Data integrity at the model level
-4. **Nested Resources**: Comments nested under articles for proper resource hierarchy
-5. **DRY Principle**: Shared partials for forms and comments
-6. **Security**: Strong parameters to prevent mass assignment
-7. **User Experience**: Flash messages, confirmations for destructive actions
-8. **Responsive Design**: Mobile-friendly layout
-9. **Asset Pipeline**: Organized CSS with SCSS
-10. **Database Indexing**: Foreign key indexes for performance
+3. **Validations**: Data integrity at the model level with Django validators
+4. **Class-Based Views**: Reusable, DRY view logic
+5. **Template Inheritance**: Shared base template for consistency
+6. **Django Forms**: Built-in validation, CSRF protection, and clean data handling
+7. **Messages Framework**: Flash messages for user feedback
+8. **Admin Interface**: Built-in content management system
+9. **Security**: CSRF protection, SQL injection prevention, XSS protection
+10. **Database Indexing**: Foreign key indexes for optimal performance
 
 ## Usage
 
@@ -134,28 +157,56 @@ end
 
 ## Development
 
-The application follows Rails conventions and best practices:
-- Models in `app/models/`
-- Controllers in `app/controllers/`
-- Views in `app/views/`
-- Stylesheets in `app/assets/stylesheets/`
-- Migrations in `db/migrate/`
+The application follows Django conventions and best practices:
+- Models in `blog/models.py`
+- Views in `blog/views.py`
+- Templates in `templates/blog/`
+- Forms in `blog/forms.py`
+- URL patterns in `blog/urls.py`
+- Static files in `static/`
+- Migrations in `blog/migrations/`
+
+### Project Structure
+```
+blog_blog/
+├── blog/                    # Main app
+│   ├── management/          # Custom commands
+│   ├── migrations/          # Database migrations
+│   ├── admin.py            # Admin configuration
+│   ├── forms.py            # Django forms
+│   ├── models.py           # Data models
+│   ├── urls.py             # App URLs
+│   └── views.py            # View logic
+├── blog_project/            # Project settings
+│   ├── settings.py         # Configuration
+│   ├── urls.py             # Main URLs
+│   ├── wsgi.py            # WSGI config
+│   └── asgi.py            # ASGI config
+├── templates/               # HTML templates
+├── static/                  # CSS, JS, images
+├── manage.py               # Django CLI
+└── requirements.txt        # Dependencies
+```
 
 ## Testing
 
 Run tests with:
 ```bash
-rake test
+python manage.py test
 ```
 
 ## Production Deployment
 
 For production deployment:
 1. Set up a production database (PostgreSQL recommended)
-2. Update `config/database.yml` with production settings
-3. Set `RAILS_ENV=production`
-4. Precompile assets: `rake assets:precompile`
-5. Run migrations: `rake db:migrate RAILS_ENV=production`
+2. Update `DATABASES` in `settings.py`
+3. Set `DEBUG = False` in settings
+4. Configure `ALLOWED_HOSTS`
+5. Set a secure `SECRET_KEY`
+6. Collect static files: `python manage.py collectstatic`
+7. Run migrations: `python manage.py migrate`
+8. Use a production server (Gunicorn, uWSGI)
+9. Set up a reverse proxy (Nginx, Apache)
 
 ## License
 

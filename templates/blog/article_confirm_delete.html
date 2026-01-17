@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Article - My Awesome Blog{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Delete Article</h1>
+</div>
+
+<div class="article-detail">
+    <p>Are you sure you want to delete the article "<strong>{{ article.title }}</strong>"?</p>
+    <p>This action cannot be undone. All comments on this article will also be deleted.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            <a href="{% url 'article_detail' article.pk %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
